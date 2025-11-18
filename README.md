@@ -1,23 +1,39 @@
-# 📊 Análise de Cruzamento de Dados - CBOs e CNAEs Restritos
+# 📊 Análise de Logs de Consultas DATAPREV
 
-Projeto de análise de dados para identificar e filtrar registros com base em listas de CBOs e CNAEs restritos.
+Projeto de análise de dados para identificar padrões de aprovação e rejeição em consultas da DATAPREV.
 
 ## 📝 Descrição
 
-Este projeto realiza o cruzamento de dados entre uma base principal (Matriz) e listas de restrições de:
-- **CBOs** (Classificação Brasileira de Ocupações)
-- **CNAEs** (Classificação Nacional de Atividades Econômicas)
+Este projeto analisa logs de retorno JSON da DATAPREV para cada CPF consultado, identificando:
+- **Motivos de recusa** (CBOs bloqueados, faturamento insuficiente, etc.)
+- **Padrões de múltiplas consultas** (mesmo CPF com aprovações e rejeições)
+- **Histórico completo** de cada CPF consultado
 
-O objetivo é filtrar e remover da base principal todos os registros que contenham códigos presentes nas listas de restrição.
+### Problema de Negócio
+
+Um mesmo CPF pode ter múltiplas consultas com resultados diferentes:
+- **Exemplo**: 4 logs do mesmo CPF → 2 reprovações, 1 aprovação, 1 pendência
+- **Objetivo**: Entender o histórico completo e motivos de cada resultado
 
 ## 🎯 Funcionalidades
 
-- ✅ Carregamento de múltiplos arquivos Excel
-- ✅ Análise exploratória dos dados
-- ✅ Filtragem por CBOs restritos
-- ✅ Filtragem por CNAEs restritos (classe e subclasse)
-- ✅ Visualização estatística dos resultados
-- ✅ Exportação dos dados filtrados
+### Análise de Logs JSON
+- ✅ Extração de dados de retornos `DATAPREV_BAD_REQUEST` (rejeições)
+- ✅ Extração de dados de retornos `DATASET` (aprovações)
+- ✅ Identificação de motivos de recusa (CBOs bloqueados, faturamento, etc.)
+- ✅ Contagem de ocorrências por CPF
+
+### Análise de Múltiplas Consultas
+- ✅ CPFs com múltiplas tentativas (aprovadas e rejeitadas)
+- ✅ Histórico completo de cada CPF
+- ✅ Padrões de rejeição e aprovação
+- ✅ Análise temporal de consultas
+
+### Features para Machine Learning
+- ✅ Quantidade de consultas por CPF
+- ✅ Taxa de aprovação/rejeição
+- ✅ Motivos mais frequentes de recusa
+- ✅ Flags booleanas para análise preditiva
 
 ## 📦 Requisitos
 
@@ -35,34 +51,47 @@ matplotlib
 pip install pandas numpy openpyxl matplotlib
 ```
 
-2. Prepare seus arquivos:
-   - `Dados_Matriz.xlsx` - Base de dados principal
-   - `cbo.xlsx` - Lista de CBOs restritos
-   - `CNAE.xlsx` - Lista de CNAEs restritos
+2. Prepare seu arquivo JSON:
+   - Arquivo com logs de retorno da DATAPREV
+   - Cada registro deve conter informações de consulta por CPF
 
-3. Execute o notebook `tratamento_excel.ipynb`
+3. Execute o notebook principal:
+   - `analise_json_ml.ipynb` - Análise completa de logs JSON
 
 ## 📊 Estrutura do Projeto
 
 ```
 Cruzamento de Dados/
 │
-├── tratamento_excel.ipynb    # Notebook principal com toda a análise
+├── analise_json_ml.ipynb      # Análise de logs JSON da DATAPREV
+├── tratamento_excel.ipynb     # Análise de cruzamento CBOs/CNAEs
 ├── .gitignore                 # Arquivos ignorados (dados sensíveis)
 └── README.md                  # Este arquivo
 ```
 
 ## ⚠️ Importante
 
-Os arquivos de dados (`.xlsx`, `.csv`) não estão incluídos neste repositório por conterem informações sensíveis.
+Os arquivos de dados (`.xlsx`, `.csv`, `.json`) não estão incluídos neste repositório por conterem informações sensíveis (CPFs, CNPJs, dados pessoais).
 
 ## 📈 Resultados
 
-O notebook gera:
-- Estatísticas detalhadas de filtragem
-- Gráficos comparativos
-- Arquivo Excel com dados filtrados
-- Relatórios de registros removidos
+### analise_json_ml.ipynb
+O notebook gera análises detalhadas:
+- **Resumo por CPF**: Quantidade de consultas, aprovações e rejeições
+- **Motivos de recusa**: CBOs bloqueados, faturamento insuficiente, etc.
+- **Padrões identificados**: CPFs com múltiplas tentativas
+- **Exportação**: 4 arquivos Excel com dados estruturados
+
+### Exemplo de Análise
+```
+CPF: 123.456.789-00
+├── Total de consultas: 4
+├── Aprovações: 1
+├── Rejeições: 2
+│   ├── Motivo 1: CBO Bloqueado (999999)
+│   └── Motivo 2: Faturamento insuficiente
+└── Pendentes: 1
+```
 
 ## 👨‍💻 Autor
 
